@@ -1,0 +1,72 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { Clock3, ListTree } from 'lucide-astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { dateLabel, href, postUrl, publishedPosts, readingTime, tagUrl } from '../../lib/posts';
+import { site } from '../../config/site';
+import 'katex/dist/katex.min.css';
+import '../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post, i) => ({params:{slug:post.id},props:{post, next:posts[i+1] || posts[i-1]}}));
+}
+const { post, next } = Astro.props;
+const { data } = post;
+const { Content, headings } = await render(post);
+const toc = headings.filter(h => h.depth === 2 || h.depth === 3);
+---
+<BaseLayout title={data.title} description={data.description} image={data.cover?.src} article date={data.pubDate}>
+  <div class="reading-meter" aria-hidden="true"><div id="progress-fill"></div></div>
+  <div class="wrap article-page">
+    <a class="back-link" href={href('/archive/')}>返回手记归档</a>
+    <header class="article-heading" data-pagefind-body>
+      <div class="tag-line">{data.tags.map(tag=><a href={tagUrl(tag)} data-pagefind-filter="tag"># {tag}</a>)}</div>
+      <h1 data-pagefind-meta="title">{data.title}</h1><p>{data.description}</p>
+      <div class="meta" data-pagefind-ignore><span>{site.author}</span><i aria-hidden="true"></i><time datetime={data.pubDate.toISOString()}>{dateLabel(data.pubDate)}</time><i aria-hidden="true"></i><span><Clock3 size={14} aria-hidden="true"/>{readingTime(post)} 分钟</span></div>
+    </header>
+    <div class:list={['reading-grid', {'no-toc':toc.length < 2}]}>
+      {toc.length >= 2 && <nav class="toc" aria-label="文章目录"><details open><summary><ListTree size={17} aria-hidden="true"/>文章目录</summary><ol>
+        {toc.map(h => <li class:list={{nested:h.depth === 3}}><a href={'#' + h.slug}>{h.text}</a></li>)}
+      </ol></details></nav>}
+      <article id="essay" class="prose essay" data-pagefind-body>
+        {data.cover && <Image class="article-cover" src={data.cover} width={Math.min(900, data.cover.width)} alt={data.coverAlt || ''} />}
+        <Content/>
+      </article>
+    </div>
+    {next && <div class="continue-reading"><span>继续阅读</span><a href={postUrl(next)}>{next.data.title}</a></div>}
+  </div>
+</BaseLayout>
+<script>
+  const article = document.querySelector<HTMLElement>('#essay');
+  const meter = document.querySelector<HTMLElement>('#progress-fill');
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
+  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  const details = document.querySelector<HTMLDetailsElement>('.toc details');
+  const narrow = matchMedia('(max-width: 760px)');
+  const adapt = () => { if (details) details.open = !narrow.matches; };
+  narrow.addEventListener('change', adapt);
+  adapt();
+  let raf = 0;
+  function update() {
+    raf = 0;
+    if (!article || !meter) return;
+    const rect = article.getBoundingClientRect();
+    const offset = (document.querySelector('.topbar')?.getBoundingClientRect().height || 0) + 20;
+    const distance = Math.max(1, rect.height - innerHeight + offset);
+    const progress = Math.min(1, Math.max(0, (offset - rect.top) / distance));
+    meter.style.transform = 'scaleX(' + progress + ')';
+    let current = -1;
+    sections.forEach((section, i) => { if (section && section.getBoundingClientRect().top <= offset + 12) current = i; });
+    if (rect.bottom <= innerHeight && sections.length) current = sections.length - 1;
+    links.forEach((link,i) => {
+      if (i === current) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  function queue() { if (!raf) raf = requestAnimationFrame(update); }
+  addEventListener('scroll', queue, {passive:true}); addEventListener('resize', queue);
+  addEventListener('load', queue);
+  update();
+</script>

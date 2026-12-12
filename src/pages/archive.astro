@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { dateLabel, postUrl, publishedPosts, yearOf } from '../lib/posts';
+import { ArrowUpRight } from 'lucide-astro';
+const posts = await publishedPosts();
+const years = [...new Set(posts.map(p => yearOf(p.data.pubDate)))];
+---
+<BaseLayout title="归档"><div class="wrap inner-page">
+  <PageIntro path="archive" title="手记归档" description={'沿着时间翻阅，共 ' + posts.length + ' 篇手记。'} />
+  {years.map(year => <section class="year-block"><h2>{year}</h2><div>{posts.filter(p=>yearOf(p.data.pubDate)===year).map(post =>
+    <a class="archive-row" href={postUrl(post)}><time datetime={post.data.pubDate.toISOString()}>{dateLabel(post.data.pubDate).slice(5)}</time><span>{post.data.title}</span><ArrowUpRight size={17}/></a>)}</div></section>)}
+</div></BaseLayout>

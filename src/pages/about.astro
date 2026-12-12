@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { site } from '../config/site';
+import { href } from '../lib/posts';
+import { Image } from 'astro:assets';
+import forest from '../assets/forest-camp.webp';
+import '../styles/prose.css';
+import { ArrowRight, Rss } from 'lucide-astro';
+---
+<BaseLayout title="关于"><div class="wrap inner-page">
+  <PageIntro path="about" title={'你好，我是 ' + site.author + '。'} description={site.tagline}/>
+  <div class="about-grid"><div class="prose"><h2>关于{site.title}</h2>{site.about.map(p=><p>{p}</p>)}
+    <div class="link-row"><a href={href('/archive/')}>翻阅手记 <ArrowRight size={14}/></a><a href={href('/rss.xml')}><Rss size={14}/>订阅 RSS</a>
+    {site.email && <a href={'mailto:' + site.email}>电子邮箱</a>}{site.profileUrl && <a href={site.profileUrl}>个人主页</a>}</div></div>
+    <Image src={forest} width={360} alt="松林间的一处溪边营地" class="about-image" /></div>
+</div></BaseLayout>

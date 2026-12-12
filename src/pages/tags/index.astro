@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { publishedPosts, tagCounts, tagUrl } from '../../lib/posts';
+import { Hash, ArrowUpRight } from 'lucide-astro';
+const tags = tagCounts(await publishedPosts());
+---
+<BaseLayout title="标签"><div class="wrap inner-page">
+  <PageIntro path="tags" title="标签索引" description="从一个感兴趣的主题开始读。" />
+  <div class="tag-cloud">{tags.map(([tag, count]) => <a href={tagUrl(tag)}><Hash size={18}/><strong>{tag}</strong><span>{count} 篇</span><ArrowUpRight size={16}/></a>)}</div>
+</div></BaseLayout>

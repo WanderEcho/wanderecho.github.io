@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import PostCard from '../../components/PostCard.astro';
+import { href, publishedPosts, tagCounts } from '../../lib/posts';
+import { ArrowLeft } from 'lucide-astro';
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return tagCounts(posts).map(([tag]) => ({params:{tag}, props:{posts:posts.filter(p=>p.data.tags.includes(tag))}}));
+}
+const { posts } = Astro.props;
+const tag = Astro.params.tag!;
+---
+<BaseLayout title={'标签 · ' + tag}><div class="wrap inner-page">
+  <a class="back-link" href={href('/tags/')}><ArrowLeft size={14}/>全部标签</a>
+  <PageIntro path="tags" title={'# ' + tag} description={posts.length + ' 篇相关手记'} />
+  <div class="post-list">{posts.map(post=><PostCard post={post} heading="h2" />)}</div>
+</div></BaseLayout>

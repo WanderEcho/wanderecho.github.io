@@ -1,0 +1,19 @@
+---
+import { Image } from 'astro:assets';
+import { Clock3 } from 'lucide-astro';
+import { dateLabel, postUrl, readingTime, tagUrl, type Post } from '../lib/posts';
+interface Props { post: Post; heading?: 'h2' | 'h3' }
+const { post, heading: Heading = 'h3' } = Astro.props;
+const { data } = post;
+---
+<article class:list={['post-card', { 'text-card': !data.cover }]} data-tags={JSON.stringify(data.tags)}>
+  {data.cover && <div class="card-picture">
+    <Image src={data.cover} alt={data.coverAlt || ''} widths={[320, 552, 760].filter(width => width <= data.cover!.width)} sizes="(max-width: 580px) calc(100vw - 36px), 270px" loading="lazy" />
+  </div>}
+  <div class="card-copy">
+    <div class="meta"><time datetime={data.pubDate.toISOString()}>{dateLabel(data.pubDate)}</time><i aria-hidden="true"></i><span><Clock3 size={14} aria-hidden="true"/>{readingTime(post)} 分钟</span></div>
+    <Heading class="card-title"><a href={postUrl(post)}>{data.title}</a></Heading>
+    <p>{data.description}</p>
+    {data.tags.length > 0 && <div class="tag-line">{data.tags.map(tag => <a href={tagUrl(tag)}># {tag}</a>)}</div>}
+  </div>
+</article>
