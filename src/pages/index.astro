@@ -11,6 +11,7 @@ const tags = tagCounts(posts);
 <BaseLayout image={heroImage.src}>
   <CampHero />
   <section class="wrap journal-grid" id="notes" aria-labelledby="recent-title">
+    <div class="journal-head">
       <div class="section-bar">
         <div><h2 id="recent-title">最近手记</h2><p class="result-count" id="filter-feedback" role="status">共 {posts.length} 篇</p></div>
         <a href={href('/archive/')} class="more">全部归档</a>
@@ -19,7 +20,8 @@ const tags = tagCounts(posts);
         <a class="filter current" aria-current="true" href={href('/') + '#notes'} data-filter=""><Check size={15} aria-hidden="true"/><span>全部</span></a>
         {tags.map(([tag]) => <a class="filter" href={tagUrl(tag)} data-filter={tag}><Check size={15} aria-hidden="true"/><span>{tag}</span></a>)}
       </nav>}
-      <div class="post-list" id="recent-posts">{posts.map(post => <PostCard post={post} />)}</div>
+    </div>
+    <div class="post-list" id="recent-posts">{posts.map(post => <PostCard post={post} />)}</div>
       {!posts.length && <p class="empty">第一篇手记正在酝酿中。</p>}
   </section>
 </BaseLayout>

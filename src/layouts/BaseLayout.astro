@@ -1,8 +1,10 @@
 ---
-import { Rss, Search, Sunset } from 'lucide-astro';
+import { MountainSnow, Rss, Search, Sunset } from 'lucide-astro';
 import { site } from '../config/site';
 import { href } from '../lib/posts';
+import Landscape from '../components/Landscape.astro';
 import '../styles/global.css';
+import '../styles/landscape.css';
 interface Props { title?: string; description?: string; image?: string; article?: boolean; date?: Date; noindex?: boolean }
 const { title, description = site.description, image, article, date, noindex } = Astro.props;
 const fullTitle = title ? title + ' · ' + site.title : site.title + ' · ' + site.author + ' 的个人博客';
@@ -25,7 +27,8 @@ const isCurrent = (path: string) => Astro.url.pathname.replace(/\/$/, '') === hr
     {shareImage && <meta property="og:image" content={shareImage} />}
     {date && <meta property="article:published_time" content={date.toISOString()} />}
   </head>
-  <body>
+  <body class:list={{ home: isCurrent('/') }}>
+    <Landscape />
     <a class="skip" href="#main">跳至正文</a>
     <header class="topbar">
       <div class="wrap header-inner">
@@ -37,16 +40,22 @@ const isCurrent = (path: string) => Astro.url.pathname.replace(/\/$/, '') === hr
       </div>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
-    <footer class="wrap footer"><span>© {new Date().getFullYear()} {site.author} <span class="muted"> / {site.title}</span></span><a href={href('/rss.xml')}><Rss size={14} /> RSS 订阅</a></footer>
+    <footer class="wrap footer"><span>© {new Date().getFullYear()} {site.author} <span class="muted"> / {site.title}</span></span>
+      <button type="button" data-open-landscape aria-label="切换风景" aria-haspopup="dialog" hidden><MountainSnow size={16}/><span data-scene-label>松林湖畔</span></button>
+      <a href={href('/rss.xml')}><Rss size={14} /> RSS 订阅</a></footer>
     <script>
       const header = document.querySelector<HTMLElement>('.topbar');
       if (header) {
         const setHeaderEdge = () => document.documentElement.style.setProperty('--header-edge', header.offsetHeight + 'px');
         setHeaderEdge();
         new ResizeObserver(setHeaderEdge).observe(header);
+        const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 12);
+        updateHeader();
+        window.addEventListener('scroll', updateHeader, { passive: true });
+        window.addEventListener('pageshow', updateHeader);
       }
       document.addEventListener('keydown', e => {
-        if (e.key !== '/' || e.isComposing || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input, textarea, select')))) return;
+        if (e.key !== '/' || document.querySelector('dialog[open]') || e.isComposing || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input, textarea, select')))) return;
         e.preventDefault();
         const input = document.querySelector<HTMLInputElement>('#query');
         if (input) input.focus();

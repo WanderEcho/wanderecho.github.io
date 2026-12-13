@@ -1,0 +1,267 @@
+/* The fixed painting is a sibling of the scrolling document, never its ancestor. */
+.landscape {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+  background:#ffcf9e;
+  contain:strict;
+}
+/* The large viewport remains stable while a phone's address bar slides away. */
+@media (pointer:coarse) {
+  .landscape {bottom:auto;height:100vh;height:100lvh}
+}
+#movement {z-index:2}
+.landscape canvas,.camp-art,.camp-art img,.landscape::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+.landscape[data-art] .camp-art {display:none}
+.camp-art img {object-fit:cover;object-position:56% 56%}
+.landscape::after {
+  content:"";
+  background:linear-gradient(to bottom,transparent 68%,#140e2375);
+  opacity:0;
+  transition:opacity .4s;
+}
+body:not(.home) .landscape::after,
+body:has(.topbar.scrolled) .landscape::after {opacity:1}
+:root[data-tone=night] .landscape:not(.is-camp)::before {
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(104deg,#14132da3 5%,#14132d79 32%,transparent 62%),linear-gradient(#14132d6e,transparent 27%);
+}
+.landscape:not([data-art])::before,.landscape.is-camp::before {
+  content:"";position:absolute;inset:0;z-index:1;
+  background:linear-gradient(180deg,#fff2d6df,transparent 20%,transparent 69%,#191227f2),
+    linear-gradient(90deg,#fff0d5ef 2%,#fff0d5c7 31%,transparent 62%);
+}
+:root[data-tone=night] .landscape.is-camp::before {
+  background:linear-gradient(90deg,#15192bed,#27244259 80%),linear-gradient(#20162797,transparent 45%,#150c26c9);
+}
+:root {
+  --sky-ink:#30212b;
+  --sky-accent:#893920;
+  --sky-border:#43243248;
+  --sky-wash:#fff7df67;
+  --sky-bright:#fff5d9;
+}
+:root[data-tone=night] {
+  --sky-ink:#fff6e6;
+  --sky-accent:#ffdcac;
+  --sky-border:#fff6dd75;
+  --sky-wash:#1c1b3470;
+  --sky-bright:#322731;
+}
+
+/* Keep navigation out of the height calculation for the first screen. */
+.topbar {
+  position:fixed;z-index:20;top:0;width:100%;
+  color:var(--sky-ink);
+  border-bottom:1px solid transparent;
+  transition:background .28s,color .28s,backdrop-filter .28s,border-color .28s;
+}
+.topbar .brand,.topbar .brand svg {color:inherit}
+.topbar:not(.scrolled) .search-link,.topbar:not(.scrolled) kbd {border-color:var(--sky-border)}
+.topbar:not(.scrolled) .search-link {background:var(--sky-wash)}
+.topbar:not(.scrolled) :is(.search-link,nav a):is([aria-current],:hover) {color:var(--sky-ink)}
+.topbar nav a[aria-current=page]::after {background:currentColor;bottom:clamp(7px,calc(var(--header)/2 - 21px),16px)}
+.topbar :focus-visible,.hero-copy :focus-visible,.scene-tools :focus-visible {outline-color:currentColor}
+.topbar.scrolled {
+  background:rgb(255 250 241 / .76);color:var(--bright);
+  backdrop-filter:saturate(118%) blur(15px);-webkit-backdrop-filter:saturate(118%) blur(15px);
+  border-color:#fff9ef80;
+}
+.search-link {transition:background .2s}
+.topbar .search-link:hover {background:#fff8e956}
+.camp-hero {color:var(--sky-ink);position:relative}
+.hero-inner {
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:100vh;
+  min-height:100svh;
+  padding-block:calc(var(--header-edge) + 20px) max(135px,31svh);
+}
+.hero-copy {
+  width:min(47%,36rem);
+  margin-inline-start:clamp(28px,5vw,85px);
+  animation:arrive .75s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes arrive {from {transform:translateY(14px);opacity:0}to {transform:translateY(0);opacity:1}}
+.hero-copy .shell-line {
+  color:var(--sky-accent);
+  font-size:.93rem;gap:9px;letter-spacing:.04em;
+}
+.hero-copy .shell-line b {color:var(--sky-ink);opacity:.84}
+.shell-line::after {content:"";width:6px;height:14px;background:currentColor;opacity:.66;animation:blink 1.6s steps(1,end) infinite}
+@keyframes blink {52% {opacity:0}}
+body:has(.landscape.still) .shell-line::after,body:has(.landscape.still) .scroll-cue svg {animation:none}
+.hero-copy h1 {
+  margin:clamp(16px,2.4svh,26px) 0 clamp(14px,2.3svh,26px);
+  font:700 clamp(3.5rem,min(5.8vw,9.2svh),6.4rem)/1.22 var(--serif);
+  letter-spacing:.055em;
+}
+.hero-copy h1 em {color:var(--sky-accent);font-style:normal}
+.hero-copy>p {
+  font-size:clamp(1rem,1.25vw,1.19rem);
+  max-width:22.5em;
+  line-height:1.9;
+  letter-spacing:.025em;
+  text-wrap:pretty;
+}
+.hero-actions {gap:16px;margin-top:clamp(20px,3.4svh,34px);flex-wrap:wrap}
+.hero-actions a {
+  border-radius:30px;
+  gap:13px;
+  min-height:48px;
+  padding:10px 23px;
+  letter-spacing:.045em;
+  font-weight:550;
+  transition:transform .25s,background .2s,box-shadow .25s;
+}
+.hero-actions .primary-button {color:var(--sky-bright);background:var(--sky-ink);border-color:var(--sky-ink)}
+.hero-actions .text-button {color:var(--sky-ink);border-color:var(--sky-border);background:var(--sky-wash)}
+.hero-actions a:hover {transform:translateY(-3px);box-shadow:0 8px 22px #47202320}
+.hero-actions .text-button:hover {background:#fff4de42}
+.hero-actions svg {transition:transform .2s}
+.hero-actions .primary-button:hover svg {transform:translateY(2px)}
+.hero-actions .text-button:hover svg {transform:translate(2px,-2px)}
+
+/* Only the controls scroll away. The horizon stays at the same height. */
+.scene-tools {
+  position:absolute;bottom:max(3.9svh,env(safe-area-inset-bottom),16px);width:100%;left:0;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  color:#fff9e7;
+}
+.scene-tools button,.scroll-cue {
+  border:1px solid #fff2e34a;background:#30223d35;border-radius:50%;
+  transition:background .24s,transform .24s;
+}
+.scene-tools button:hover,.scroll-cue:hover {background:#fff8f12a;transform:translateY(-2px)}
+.scene-tools .place {
+  grid-column:1;justify-self:start;
+  gap:9px;letter-spacing:.05em;font-size:.876rem;
+  border-radius:25px;min-height:44px;padding:8px 16px;
+}
+.motion-tools {display:flex;gap:12px;grid-column:3;justify-self:end}
+.round-action,.scroll-cue {display:grid;place-items:center;width:44px;height:44px}
+.scroll-cue {grid-column:2;grid-row:1;border-color:transparent;background:transparent}
+.landscape.is-camp ~ main .scene-tools button,
+.topbar.scrolled + main .scene-tools :is(button,.scroll-cue) {background:#2319349c}
+.scroll-cue svg {animation:descend 2.6s ease-in-out infinite}
+@keyframes descend {0%,100% {transform:translateY(-3px)}50% {transform:translateY(4px)}}
+#motion.paused svg:first-child,#motion:not(.paused) svg:last-child {display:none}
+
+html:has(#landscape-dialog[open]) {overflow:hidden}
+#landscape-dialog {
+  position:fixed;inset:auto auto 4vh max(4vw,16px);
+  z-index:50;margin:0;width:min(540px,calc(100vw - 32px));
+  max-height:90vh;max-height:90dvh;overscroll-behavior:contain;
+  color:var(--text);background:rgb(255 251 243 / .94);
+  border:var(--edge);border-radius:22px;
+  box-shadow:0 14px 55px #180e282b;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+#landscape-dialog[open] {animation:arrive .24s ease-out}
+#landscape-dialog::backdrop {background:#1b12241c}
+.picker {padding:15px 22px 22px}
+.picker-heading,.picker-bottom,.picker-heading h2,.picker label {display:flex;align-items:center;gap:9px}
+.picker-heading,.picker-bottom {justify-content:space-between}
+.picker-heading h2 {font:700 1.3rem var(--serif);color:var(--bright)}
+.picker-heading .round-action {margin-right:-10px;border-radius:50%}
+.picker-heading .round-action:hover {background:var(--surface)}
+.picker-options {display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-block:10px 20px}
+.picker-options button {position:relative;isolation:isolate;aspect-ratio:1.24;background:linear-gradient(#c89a9c,#ffd493 57%,#493046);border-radius:12px;overflow:hidden;color:white;font-size:.83rem}
+.picker-options button::after {content:"";position:absolute;inset:0;background:linear-gradient(transparent 38%,#130e23c4);z-index:-1}
+.picker-options button[aria-pressed=true] {outline:2px solid var(--gold);outline-offset:2px}
+.picker-options button:focus-visible {outline:3px solid #2554a0}
+.picker-options button i {display:none;position:absolute;right:6px;top:6px;background:#fff9eb;border-radius:50%;padding:3px;color:var(--gold)}
+.picker-options button[aria-pressed=true] i {display:block}
+.picker-options :is(canvas,img) {width:100%;height:100%;position:absolute;inset:0;z-index:-2;object-fit:cover;transition:transform .28s}
+.picker-options button:hover :is(canvas,img) {transform:scale(1.045)}
+.picker-options span {position:absolute;left:0;right:0;bottom:6px}
+.sky-options {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.picker label {font-size:.9rem;cursor:pointer}
+.picker select {min-height:44px;padding:4px 8px;cursor:pointer;border:1px solid var(--line);border-radius:10px;flex:1;min-width:0;max-width:100%;background:var(--panel)}
+.picker-bottom {margin-top:18px}
+.picker-bottom input {width:17px;height:17px;accent-color:var(--gold)}
+.picker-bottom label {min-height:44px}
+.picker-bottom button {min-width:90px;border-radius:24px}
+
+@media (orientation:portrait) {
+  .hero-inner {justify-content:center;align-items:flex-start;padding-block:clamp(calc(var(--header-edge) + 28px),13svh,185px) max(128px,16svh)}
+  .hero-copy {margin:0 auto;text-align:center;width:min(100%,32rem)}
+  .shell-line,.hero-actions {justify-content:center}
+  .hero-copy h1 {font-size:clamp(3.1rem,min(10.5vw,7.2svh),5.2rem);margin-block:2svh;letter-spacing:.06em}
+  .hero-copy>p {margin-inline:auto;text-wrap:balance}
+  .hero-actions {margin-top:2.8svh}
+  .landscape:not([data-art])::before,.landscape.is-camp::before {
+    background:linear-gradient(#fff1d5ec,#ffefd6d8 40%,transparent 68%,#1b1529cc);
+  }
+  :root[data-tone=night] .landscape:not(.is-camp)::before {background:linear-gradient(#15132b88 40%,transparent 64%)}
+  :root[data-tone=night] .landscape.is-camp::before {background:linear-gradient(#211931df,#1815299e 51%,transparent 79%,#1b1529c9)}
+}
+@media (max-width:1050px) and (orientation:landscape) {
+  .hero-copy {margin-left:3%;width:min(53%,27rem)}
+  .hero-copy h1 {font-size:clamp(2.4rem,min(6.2vw,8.5svh),4.3rem)}
+}
+@media (max-width:600px) {
+  .hero-copy .shell-line {font-size:.82rem}
+  .hero-copy h1 {font-size:clamp(2.55rem,min(12.3vw,6.6svh),3.65rem)}
+  .hero-copy>p {font-size:.95rem;max-width:22em;line-height:1.84}
+  .hero-actions {gap:12px}
+  .hero-actions a {padding:8px 17px;min-height:44px;font-size:.9rem;gap:9px}
+  .scene-tools {bottom:max(16px,env(safe-area-inset-bottom),3svh)}
+  .scene-tools .place {font-size:.796rem;padding:6px 11px;gap:5px}
+  .motion-tools {gap:7px}
+  .picker {padding-inline:15px}
+  .picker-options {grid-template-columns:repeat(2,1fr)}
+  .picker-options button {aspect-ratio:1.85}
+  .sky-options label {flex-wrap:wrap;gap:5px}
+  .picker select {width:100%;flex:auto}
+}
+@media (orientation:portrait) and (max-height:760px) {
+  .hero-inner {padding-top:calc(var(--header-edge) + 14px)}
+  .hero-copy h1 {margin-block:10px;font-size:clamp(2.25rem,6.3svh,2.98rem)}
+  .hero-actions {margin-top:14px}
+}
+@media (orientation:portrait) and (max-height:620px) {
+  .hero-inner {padding-top:calc(var(--header-edge) + 8px)}
+  .hero-copy>p {font-size:.875rem;line-height:1.65}
+  .hero-actions {margin-top:10px}
+}
+@media (orientation:landscape) and (max-height:710px) {
+  :root {--header:58px}
+  .hero-inner {padding-block:calc(var(--header-edge) + 12px) max(90px,32svh)}
+  .hero-copy h1 {font-size:clamp(2.55rem,8.47svh,3.92rem);margin-block:12px}
+  .hero-actions {margin-top:18px}
+  .hero-actions a {min-height:44px;padding:7px 17px}
+  .hero-copy>p {font-size:1rem;line-height:1.7}
+}
+@media (orientation:portrait) and (max-height:550px) {
+  .hero-copy h1 {font-size:min(1.72rem,8.2vw);letter-spacing:0}
+  .hero-copy h1 br {display:none}
+}
+@media (orientation:landscape) and (max-height:575px) {
+  :root {--header:48px}
+  .hero-inner {padding-block:calc(var(--header-edge) + 6px) max(76px,30svh)}
+  .hero-copy {width:max(53%,320px);margin-left:0}
+  .hero-copy .shell-line {font-size:.76rem}
+  .hero-copy h1 {font-size:clamp(1.56rem,min(4.95vw,8.1svh),2.8rem);margin:5px 0;line-height:1.12;letter-spacing:0;white-space:nowrap}
+  .hero-copy h1 br {display:none}
+  .hero-copy>p {font-size:.866rem;line-height:1.58;max-width:min(25em,58vw)}
+  .hero-actions {margin-top:11px;gap:10px}
+  .hero-actions a {font-size:.85rem;padding:6px 16px;min-height:40px}
+  .scene-tools {bottom:9px}
+}
+@media (max-width:365px) {
+  .scene-tools .place {padding:5px 8px;gap:3px}
+  .motion-tools {gap:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-copy,.shell-line::after,.scroll-cue svg,#landscape-dialog[open] {animation:none}
+}

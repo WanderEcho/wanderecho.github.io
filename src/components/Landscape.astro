@@ -1,0 +1,45 @@
+---
+import { Check, CloudSun, MountainSnow, Sunset, X } from 'lucide-astro';
+import river from '../assets/river-camp.webp';
+import forest from '../assets/forest-camp.webp';
+import { scenes, skies, times } from '../scripts/landscape/scenes';
+---
+<div class="landscape" aria-hidden="true">
+  <picture class="camp-art">
+    <source media="(orientation: portrait)" srcset={forest.src}/>
+    <img src={river.src} alt="" loading="lazy" fetchpriority="low" width={river.width} height={river.height} />
+  </picture>
+  <canvas id="scenery"></canvas>
+  <canvas id="movement"></canvas>
+</div>
+<dialog id="landscape-dialog" aria-labelledby="landscape-title" data-pagefind-ignore>
+  <div class="picker">
+    <div class="picker-heading">
+      <h2 id="landscape-title"><MountainSnow size={22}/>风景</h2>
+      <form method="dialog"><button aria-label="关闭风景设置" class="round-action" autofocus><X size={20}/></button></form>
+    </div>
+    <div class="picker-options">
+      {Object.entries(scenes).map(([id, { label }]) =>
+        <button type="button" data-scene={id} aria-pressed={id==='lake'?'true':'false'}>
+          {id==='camp' || id==='forest' ?
+            <img src={id==='camp'?river.src:forest.src} alt="" loading="lazy"/> :
+            <canvas width="240" height="168" aria-hidden="true"></canvas>}
+          <span>{label}</span><i><Check size={15}/></i>
+        </button>
+      )}
+    </div>
+    <div class="sky-options">
+      <label><Sunset size={17}/>时刻
+        <select id="scene-hour">{Object.entries(times).map(([id,name])=><option value={id}>{name}</option>)}</select>
+      </label>
+      <label><CloudSun size={17}/>天气
+        <select id="scene-weather">{Object.entries(skies).map(([id,name])=><option value={id}>{name}</option>)}</select>
+      </label>
+    </div>
+    <div class="picker-bottom">
+      <label><input type="checkbox" id="scene-motion"/> 开启动效</label>
+      <form method="dialog"><button class="primary-button">完成</button></form>
+    </div>
+  </div>
+</dialog>
+<script src="../scripts/landscape/index.ts"></script>
