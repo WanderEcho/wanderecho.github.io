@@ -6,8 +6,6 @@ export const scenes = {
   river: { label: '漓江烟雨', minute: 520 },
   aurora: { label: '极光雪谷', minute: 1350 },
   dunes: { label: '流金沙海', minute: 1040 },
-  camp: { label: '溪畔营地', minute: 1068 },
-  forest: { label: '林间营地', minute: 700 },
 };
 export type Scene = keyof typeof scenes;
 export const times = {

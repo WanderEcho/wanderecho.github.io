@@ -70,11 +70,6 @@ function start() {
     if (!stopped() && art) tick = requestAnimationFrame(frame);
   }
 
-  // Wait for the original drawing before replacing the previous frame. The same
-  // images serve as chooser previews, so only the chosen illustration needs loading.
-  const drawings = dialog.querySelectorAll<HTMLImageElement>('[data-scene] img');
-  drawings.forEach((image) => image.addEventListener('load', () => render()));
-
   function render() {
     const { scene, sky, hour } = choice;
     const minute = minuteOf(scene, hour);
@@ -84,11 +79,6 @@ function start() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(3000000 / (w * h)));
     const key = [scene, sky, minute, w, h, dpr].join('/');
     if (current === key) return;
-    const original = dialog.querySelector<HTMLImageElement>(`[data-scene="${scene}"] img`);
-    if (original && (!original.complete || !original.naturalWidth)) {
-      original.loading = 'eager';
-      return;
-    }
     current = key;
     sparks = [];
     for (const canvas of [stillCanvas, movingCanvas]) {
@@ -98,18 +88,9 @@ function start() {
     }
     art = new Paper(motion!, scene, minute, sky, w, h);
     const base = new Paper(paper!, scene, minute, sky, w, h);
-    if (original) {
-      const scale = Math.max(base.w / original.naturalWidth, base.h / original.naturalHeight);
-      const width = original.naturalWidth * scale,
-        height = original.naturalHeight * scale;
-      base.ctx.drawImage(original, (base.w - width) * 0.56, (base.h - height) * 0.56, width, height);
-      // A transparent tint leaves the two original illustrations intact.
-      if (hour !== 'native') base.rect(0, 0, base.w, base.h, base.p[1], 0.18 + 0.32 * base.night);
-      if (sky !== 'clear' && sky !== 'stars') base.rect(0, 0, base.w, base.h, base.p[4], 0.26);
-    } else paint(base);
+    paint(base);
     layer.dataset.art = scene;
     document.documentElement.dataset.tone = art.night >= 0.32 ? 'night' : 'day';
-    layer.classList.toggle('is-camp', !!original);
     document.querySelectorAll('[data-scene-label]').forEach((el) => (el.textContent = scenes[scene].label));
     resume();
     return true;

@@ -283,7 +283,6 @@ function grain(a: Paper) {
 const terrain = { lake, cape, spring, river, aurora: winter, dunes: desert };
 
 export function paint(a: Paper) {
-  if (a.scene === 'camp' || a.scene === 'forest') return;
   sky(a);
   if (a.scene !== 'dunes') water(a);
   terrain[a.scene](a);

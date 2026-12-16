@@ -21,7 +21,6 @@ export class Paper {
   readonly x: number;
   readonly y: number;
   readonly radius: number;
-  readonly photograph: boolean;
   readonly roll = random(23005);
 
   constructor(
@@ -39,7 +38,6 @@ export class Paper {
     ctx.setTransform(ctx.canvas.width / this.w, 0, 0, ctx.canvas.height / this.h, 0, 0);
     this.portrait = width <= height;
     this.sea = this.h * (this.portrait ? 0.748 : 0.728);
-    this.photograph = scene === 'camp' || scene === 'forest';
     const { p, night } = colors(scene, minute, sky);
     this.p = p;
     this.night = night;

@@ -37,7 +37,7 @@ function air(a: Paper, t: number) {
     ctx.quadraticCurveTo(x, y + rise * 0.35, x - span, y);
     a.fill(dense ? p[5] : p[11], (dense ? 0.14 : 0.1) * (1 - 0.64 * night));
   }
-  if (!a.photograph && night < 0.48 && sky !== 'storm' && a.scene !== 'dunes' && a.scene !== 'aurora') {
+  if (night < 0.48 && sky !== 'storm' && a.scene !== 'dunes' && a.scene !== 'aurora') {
     // Allow the flock to cross the open sky without passing through the heading.
     const origin = portrait ? 0.147 : w / h < 1.6 ? 0.606 : 0.55;
     const excursion = portrait ? 0.085 : w / h < 1.6 ? 0.042 : 0.075;
@@ -350,7 +350,7 @@ function weather(a: Paper, t: number) {
     const f = (t % 19) / 1.53;
     if (f > 0 && f < 1 && sky !== 'storm') meteor(a, w * 0.957, h * 0.126, f);
   }
-  if (scene === 'lake' || scene === 'spring' || scene === 'river' || a.photograph) {
+  if (scene === 'lake' || scene === 'spring' || scene === 'river') {
     for (let k = 0; k < 25; k++) {
       const x = w * (0.02 + seed[k + 210] * 0.96) + sin(0.52 * t + k) * 9;
       const y = h * (0.78 + 0.115 * seed[k + 230]) + cos(0.44 * t + k) * 8;
@@ -369,7 +369,7 @@ function weather(a: Paper, t: number) {
     if (snow) a.dot(x, h * f, 0.82 + z * 1.72, '#ffffff', 0.37 + z * 0.41);
     else a.line(x, h * f, -2.3, 9 + 14 * z, '#ffffff', 0.73, 0.21 + z * 0.24);
   }
-  if (!snow && scene !== 'dunes' && !a.photograph) {
+  if (!snow && scene !== 'dunes') {
     for (let i = 0; i < 31; i++) {
       const f = (t * (0.68 + seed[i + 50] * 0.68) + seed[i + 31]) % 1;
       const radius = f * (4 + 6 * seed[i + 630]);
@@ -394,17 +394,15 @@ const animations = { lake, cape, spring, river, aurora: winter, dunes };
 
 export function animate(a: Paper, t: number, sparks: Spark[], now: number, still = false) {
   const { w, h, p, scene, ctx } = a;
-  if (!a.photograph || a.sky === 'mist' || a.sky === 'cloud') air(a, t);
-  if (scene !== 'camp' && scene !== 'forest') {
-    if (scene !== 'dunes') glints(a, t);
-    animations[scene](a, t);
-  }
+  air(a, t);
+  if (scene !== 'dunes') glints(a, t);
+  animations[scene](a, t);
   weather(a, t);
   for (const s of sparks) {
     const f = still ? 0.05 : Math.max(0, Math.min(1, (now - s.start) / 1470));
     const x = s.x * w,
       y = s.y * h;
-    if (s.star || y < a.sea || a.photograph) {
+    if (s.star || y < a.sea) {
       if (!still) meteor(a, x, y, f);
       const l = (1 - f) * (8 + 7 * sin(f * PI));
       a.haze(x, y, 23, 23, p[11], 1 - f);
