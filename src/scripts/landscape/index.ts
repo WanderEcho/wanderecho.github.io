@@ -227,3 +227,25 @@ function start() {
 }
 
 start();
+
+// Only paint missing covers near the viewport. Reuse each landscape across cards.
+const covers = new Map<Scene, HTMLCanvasElement>();
+const coverObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const canvas = entry.target as HTMLCanvasElement;
+    coverObserver.unobserve(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+    const scene = canvas.dataset.cover as Scene;
+    const cached = covers.get(scene);
+    if (cached) ctx.drawImage(cached, 0, 0);
+    else {
+      const paper = new Paper(ctx, scene, scenes[scene].minute, 'clear', canvas.width, canvas.height);
+      paint(paper);
+      animate(paper, 1, [], 0);
+      covers.set(scene, canvas);
+    }
+  }
+}, { rootMargin: '240px' });
+document.querySelectorAll('canvas[data-cover]').forEach(canvas => coverObserver.observe(canvas));

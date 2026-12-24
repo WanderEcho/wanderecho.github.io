@@ -2,6 +2,38 @@ import { Paper, type Point, random } from './brush';
 import { mix, clamp, lerp } from './scenes';
 import { cape, spring, river, winter, desert, aurora } from './places';
 
+// Thin banks of clouds with broken sunlit rims. Draw once on the still layer.
+function highClouds(a: Paper, dense: boolean) {
+  const { w, h, night, p, portrait } = a;
+  const r = random(177);
+  const light = mix(p[11], '#fff3cd', .4);
+  const shade = mix(p[0], p[4], .36);
+  const banks = portrait
+    ? [[.04,.48,.36], [.96,.51,.29], [.22,.56,.23], [.93,.15,.22]]
+    : [[.92,.18,.31], [.61,.24,.15], [.97,.39,.24], [.07,.13,.25], [.52,.48,.19]];
+  for (const [cx, cy, span] of banks) {
+    const depth = Math.min(32, span * w * .085) * (dense ? 1.5 : 1);
+    const alpha = (1 - night * .83) * (cx < .4 ? .53 : 1);
+    for (let k = 0; k < 7; k++) {
+      const ox = w * (cx + (r() - .5) * span * .72);
+      const oy = cy * h + depth * (r() - .5);
+      const length = span * w * (.28 + .59 * r());
+      const crest: Point[] = [], rim: Point[] = [];
+      for (let i = 0; i <= 100; i++) {
+        const t = i / 100, edge = Math.sin(t * Math.PI) ** 2;
+        const x = ox + (t - .5) * length * 2;
+        const y = oy - (x - ox) * .048 + depth * .08 * Math.sin(t * 8);
+        const peaks = .44 + .17 * Math.sin(t * 21 + k) + .09 * Math.cos(t * 47) + .09 * r();
+        crest.push([x, y - depth * edge * peaks]);
+        rim.push([x, y + depth * edge * (.1 + .07 * r())]);
+      }
+      a.polygon([...crest, ...rim.reverse()], k % 3 ? light : shade, alpha * .135);
+      a.polygon([...rim, ...rim.slice().reverse().map(([x,y],i): Point =>
+        [x, y + Math.sin(Math.PI * i / 100) * (1 + r())])], light, alpha * .24);
+    }
+  }
+}
+
 function sky(a: Paper) {
   const { ctx, w, h, p, x, y, sea, radius, night, portrait } = a;
   const r = random(246);
@@ -14,7 +46,7 @@ function sky(a: Paper) {
     w,
     h,
     a.gradient(0, sea, [
-      [0, mix(p[0], '#c594a4', warm * 0.72)],
+      [0, mix(p[0], '#ab86a2', warm * 0.66)],
       [0.32, mix(p[1], '#ffbc99', warm * 0.68)],
       [0.7, mix(p[2], '#ff985d', warm * 0.76)],
       [1, p[3]],
@@ -66,6 +98,7 @@ function sky(a: Paper) {
     ctx.restore();
   }
 
+  highClouds(a, dense);
   // Fine, horizontal washes of translucent pigment.
   for (let i = 0; i < (dense ? 124 : 45); i++) {
     const left = (r() * 1.42 - 0.22) * w;
@@ -175,6 +208,14 @@ function lake(a: Paper) {
       ]),
     );
     a.haze(0.72 * w, sea - h * 0.056, 0.178 * w, 0.13 * h, p[3], 0.22 * (3 - layer));
+    if (layer < 3) {
+      // Strands of valley mist sit between ridges, behind the next row of pines.
+      for (const f of [.14, .54, .81]) {
+        const y = sea - h * (.106 - .039 * layer + .014 * Math.sin(18 * f));
+        a.haze(w * f, y, .24 * w, .022 * h, p[3], .25);
+        a.haze(w * (f + .04), y - 4, .16 * w, .006 * h, p[11], .14 * (1 - a.night));
+      }
+    }
   });
   for (let k = 0; k < 325; k++) {
     const xx = r() * w;
@@ -270,7 +311,7 @@ function grain(a: Paper) {
   const r = random(189);
   for (let n = 0; n < pixels.data.length; n += 4) {
     pixels.data[n] = pixels.data[n + 1] = pixels.data[n + 2] = r() > 0.5 ? 255 : 0;
-    pixels.data[n + 3] = r() * 13;
+    pixels.data[n + 3] = r() * 8;
   }
   c.putImageData(pixels, 0, 0);
   const { ctx } = a;

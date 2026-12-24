@@ -1,5 +1,5 @@
 ---
-import { Check } from 'lucide-astro';
+import { ArrowRight, Check } from 'lucide-astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CampHero from '../components/CampHero.astro';
 import PostCard from '../components/PostCard.astro';
@@ -14,7 +14,7 @@ const tags = tagCounts(posts);
     <div class="journal-head">
       <div class="section-bar">
         <div><h2 id="recent-title">最近手记</h2><p class="result-count" id="filter-feedback" role="status">共 {posts.length} 篇</p></div>
-        <a href={href('/archive/')} class="more">全部归档</a>
+        <a href={href('/archive/')} class="more">全部归档 <ArrowRight size={16}/></a>
       </div>
       {tags.length > 0 && <nav class="tag-panel" aria-label="按标签筛选手记">
         <a class="filter current" aria-current="true" href={href('/') + '#notes'} data-filter=""><Check size={15} aria-hidden="true"/><span>全部</span></a>
@@ -48,7 +48,12 @@ const tags = tagCounts(posts);
   }
   const initial = new URL(location.href).searchParams.get('tag');
   const selected = filters.find(filter => filter.dataset.filter === initial);
-  if (selected) applyFilter(selected);
+  if (selected) {
+    applyFilter(selected);
+    const panel = selected.parentElement;
+    if (panel && panel.scrollWidth > panel.clientWidth)
+      panel.scrollLeft = selected.getBoundingClientRect().left - panel.getBoundingClientRect().left - 16;
+  }
   filters.forEach(filter => filter.addEventListener('click', event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
