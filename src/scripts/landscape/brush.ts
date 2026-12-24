@@ -44,8 +44,9 @@ export class Paper {
     const day = minute >= 372 && minute <= 1092;
     const t = ((minute - 372 + 1440) % 720) / 720;
     const arc = Math.sin(Math.PI * t);
-    const sunHeight = this.portrait ? 0.609 : 0.47;
-    this.x = this.w * (this.portrait ? 0.656 : 0.741) + 33 * (t - 0.7);
+    const sunHeight = this.portrait ? (scene === 'dunes' ? 0.563 : scene === 'lake' ? 0.588 : 0.609) : 0.47;
+    const horizon = scene === 'spring' ? (this.portrait ? 0.735 : 0.625) : this.portrait ? 0.656 : 0.741;
+    this.x = this.w * horizon + 33 * (t - 0.7);
     this.y =
       this.h *
       (day ? sunHeight - arc * (this.portrait ? 0.016 : 0.235) : sunHeight - (this.portrait ? 0.008 : 0.07));

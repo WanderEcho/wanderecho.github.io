@@ -1,6 +1,7 @@
 import { Paper, type Point, random } from './brush';
 import { mix, clamp, lerp } from './scenes';
 import { cape, spring, river, winter, desert, aurora } from './places';
+import { rippledShore, shorePines, starDust } from './details';
 
 // Thin banks of clouds with broken sunlit rims. Draw once on the still layer.
 function highClouds(a: Paper, dense: boolean) {
@@ -54,6 +55,7 @@ function sky(a: Paper) {
   );
   a.haze(w * 0.23, h * 0.39, w * 0.57, h * 0.71, '#fff3d3', 0.46 * (1 - night));
   a.haze(x, y, radius * 5.2, radius * 4.75, p[11], 0.48 * (1 - night));
+  starDust(a);
   if (a.scene === 'aurora' && night > 0) aurora(a);
 
   // Stars recede toward the horizon. A few are visible even at sunset.
@@ -99,6 +101,19 @@ function sky(a: Paper) {
   }
 
   highClouds(a, dense);
+  if (warm > .1 && !dense) {
+    // Low ribbons of lit vapour crossing the lower rim of the setting sun.
+    const r = random(56);
+    for (let j = 0; j < 9; j++) {
+      const cy = y + radius * (.32 + j * .089);
+      const cx = x + (r() - .42) * radius * 4;
+      const length = radius * (.71 + 1.65 * r());
+      const slant = -.018 - .03 * r();
+      a.oval(cx, cy, length, .6 + 1.35 * r(), mix('#ff945a', p[3], .25), warm * .34, slant);
+      a.oval(cx - 12, cy + 1, length, .65, '#fffcd2', warm * .54, slant);
+    }
+    a.haze(x, y + radius, radius * 3.4, radius * .57, '#ffcb69', warm * .38);
+  }
   // Fine, horizontal washes of translucent pigment.
   for (let i = 0; i < (dense ? 124 : 45); i++) {
     const left = (r() * 1.42 - 0.22) * w;
@@ -217,6 +232,7 @@ function lake(a: Paper) {
       }
     }
   });
+  rippledShore(a, .42);
   for (let k = 0; k < 325; k++) {
     const xx = r() * w;
     a.line(xx, sea + r() * h * 0.099, w * 0.045 * r(), 0, p[8], 0.47, r() * 0.61);
@@ -258,6 +274,7 @@ function lake(a: Paper) {
     a.fir(sx, ty - 1 - (1 - f) * 32, 5 + (1 - f) * r() * 64, tone);
   }
   const ink = p[10];
+  shorePines(a);
   a.polygon(
     [
       [tx - 30, ty],

@@ -1,5 +1,6 @@
 import { type Paper, type Point, random } from './brush';
 import { clamp, mix } from './scenes';
+import { rippledShore, shorePines } from './details';
 
 export function lamp(a: Paper): Point {
   return [a.w * (a.portrait ? 0.795 : 0.829), a.sea - (a.portrait ? 76 : 56)];
@@ -22,6 +23,13 @@ export function cape(a: Paper) {
   }
   const [x, y] = lamp(a);
   const edge = x - 60;
+  // Broken surf where the cliff meets the swell.
+  const foam = random(555);
+  for (let i = 0; i < 310; i++) {
+    const t = foam(), px = edge - 18 + t * (w - edge + 18);
+    const py = sea + 8 + t * 47 + 3 * Math.sin(18 * t) + 14 * foam() ** 3;
+    a.oval(px, py, 1 + foam() * 12, .4 + foam() * 1.2, p[11], .16 + foam() * .55);
+  }
   a.polygon(
     [
       [edge, y + 7],
@@ -55,6 +63,11 @@ export function cape(a: Paper) {
       ],
       mix(p[7], chalk, r() ** 3 * 0.78),
     );
+  }
+  for (let i = 0; i < 105; i++) {
+    const sx = edge + foam() * (w - edge);
+    const sy = y + foam() * (sea - y + 32);
+    a.line(sx, sy, -foam() * 5, 6 + foam() * 26, i % 3 ? p[10] : chalk, .3 + foam(), .37);
   }
   ctx.restore();
   a.polygon(
@@ -175,7 +188,9 @@ export function cape(a: Paper) {
       ],
       p[6],
     );
-    a.line(xx - l - 5, yy + 1, 2 * l + 12, 0, p[11], 1.1, 0.75);
+    a.oval(xx, yy + 2, l * 1.4, 2, p[7], .48);
+    for (let i = 0; i < 12; i++)
+      a.oval(xx + (foam() - .5) * l * 2.5, yy + foam() * 4, 1 + foam() * 7, .68, p[11], .73);
   }
   bank(a, 0.24, true);
 }
@@ -194,7 +209,15 @@ function bank(a: Paper, depth: number, flowers = false) {
       const len = r() ** 3 * 78 * edge ** 2.8;
       const dx = (r() - 0.32) * len * 0.72;
       a.line(x, yy + 1, dx, -len, col, 0.9);
-      if (flowers && k % 4 === 1) a.dot(x + dx, yy - len, 0.6 + 1.65 * r(), p[11], 0.81);
+      if (flowers && len > 4 && r() < .29) {
+        const bloom = .75 + 1.7 * r();
+        for (let i = 0; i < 5; i++) {
+          const angle = i * Math.PI * .4;
+          a.oval(x + dx + Math.cos(angle) * bloom, yy - len + Math.sin(angle) * bloom,
+            bloom, bloom * .55, p[11], .86, angle);
+        }
+        a.dot(x + dx, yy - len, bloom * .74, '#ffc267', .92);
+      }
       else if (k % 7 === 0) a.line(x + dx, yy - len, dx * 0.18, -len * 0.26, col, 1.9);
     }
     points.push([w, h]);
@@ -277,6 +300,7 @@ export function spring(a: Paper) {
     a.polygon(shape, p[5 + j]);
   }
 
+  rippledShore(a, .54);
   const bark = mix(p[7], p[10], 0.55);
   const rose = mix('#dc678d', p[6], 0.09 + 0.69 * night),
     blush = mix('#ffc5ce', p[4], 0.08 + 0.71 * night);
@@ -326,6 +350,13 @@ export function spring(a: Paper) {
   limb(-21, sea - 56, -0.48, 77, 10, 5);
   limb(-26, sea - 12, -1.04, 68, 9, 4);
   ctx.restore();
+  const petals = random(131);
+  for (let i = 0; i < 160; i++) {
+    const t = petals(), f = .08 + .8 * t;
+    const px = w * (portrait ? f : 1 - f);
+    const py = sea + h * (.093 + .023 * Math.sin(t * 8) + (petals() - .5) * .094);
+    a.oval(px, py, 1 + 2.6 * petals(), .49 + petals(), i % 4 ? blush : pearl, .36 + .6 * petals(), petals() * .39);
+  }
   bank(a, 0.13);
   for (let i = 0; i < 25; i++) {
     const f = r() * 0.136,
@@ -359,7 +390,7 @@ export function river(a: Paper) {
         pts.push([xx, yy]);
       }
       pts.push([x + breadth, sea]);
-      a.reflect(pts, low, 0.57);
+      a.reflect(pts, low, 0.49, .14);
       a.polygon(
         pts,
         a.gradient(sea - tall, sea, [
@@ -384,13 +415,41 @@ export function river(a: Paper) {
     for (let j = 0; j < 5; j++)
       a.haze(
         (w * j) / 4,
-        sea - (14 + 13 * (3 - layer) + r() * 21),
-        w * 0.38,
-        49 - 6 * layer,
+        sea - (7 + 13 * (3 - layer) + r() * 34),
+        w * 0.34,
+        39 - 6 * layer,
         p[3],
-        0.53 - layer * 0.076,
+        0.4 - layer * 0.068,
       );
   }
+  // Limewashed houses and upturned tile roofs on a narrow bank.
+  const village = random(89);
+  const center = w * (portrait ? .75 : .82);
+  const shore = mix(p[6],p[7],.31);
+  a.polygon([[center - 86,sea], [center - 60,sea - 4], [center,sea - 8],
+    [w,sea - 16], [w,sea + 1]], shore, .72);
+  for (let i = 0; i < 100; i++) {
+    const f = village(), x = center - 68 + (w - center + 68) * f;
+    const height = 2 + village() * 6 + f ** 3 * 13;
+    const y = sea - height - 6 * f;
+    a.oval(x, y, 2 + village() * 4, height, shore, .68);
+    a.dot(x - 2, y - height * .59, 2.5, p[5], .48);
+  }
+  for (let j = 0; j < 11; j++) {
+    const left = center + j * 10 - 56, wide = 8 + village() * 7;
+    const floor = sea - 1 - village() * 4, roof = floor - 6 - village() * 9;
+    a.rect(left, roof, wide, floor - roof, mix(p[3], p[6], .18 + village() * .42));
+    a.polygon([[left - 2,roof], [left + 2,roof - 4], [left + wide - 3,roof - 4],
+      [left + wide + 2,roof - 1],[left + wide,roof + 1],[left,roof + 1]],p[7]);
+    for (let k = 0; k < 2; k++) {
+      const px = left + 2 + k * 4;
+      const lit = a.night > .2 && village() > .26;
+      a.rect(px, roof + 2, 2, 2.8, lit ? '#ffd384' : p[7]);
+      if (lit) a.haze(px, roof + 3, 6, 6, '#ffc774', .46);
+    }
+  }
+  a.haze(center, sea, 116, 11, p[3], .38);
+  rippledShore(a, .57);
   for (let j = 0; j < 8; j++) {
     const yy = sea - (68 + j * 14) * (portrait ? 1 : 0.57),
       len = 29 + r() * (portrait ? 90 : 57);
@@ -414,13 +473,14 @@ export function river(a: Paper) {
 export function aurora(a: Paper) {
   const { w, h, night, portrait } = a;
   const r = random(221);
-  ['#a58cff', '#4edecb', '#80ffcc'].forEach((color, j) => {
+  ['#b087ff', '#38d5d8', '#80ffbf'].forEach((color, j) => {
     const n = Math.ceil(w);
     for (let i = 0; i <= n; i++) {
       const f = i / n,
         x = w * f,
-        wave = 0.045 * Math.sin(f * 7 + 1 + j * 0.86) + 0.022 * Math.cos(f * 14 + j * 0.71);
-      const yy = h * ((portrait ? 0.415 : 0.48) + j * 0.047 - 0.18 * f + wave),
+        wave = 0.059 * Math.sin(f * 7 + 1 + j * 0.86) + 0.026 * Math.cos(f * 14 + j * 0.71)
+          + .013 * Math.sin(f * 29 + j);
+      const yy = h * ((portrait ? 0.478 : 0.48) + j * 0.047 - 0.22 * f + wave),
         len = h * (0.27 + Math.sin(12 * f) * 0.065 + r() * 0.055);
       const grad = a.gradient(yy - len, yy, [
         [0, color + '00'],
@@ -429,7 +489,8 @@ export function aurora(a: Paper) {
         [0.977, color],
         [1, color + '00'],
       ]);
-      a.line(x, yy, 0.051 * w, -len, grad, 1.65, night * (0.22 + 0.68 * f) * (0.21 + 0.21 * r()));
+      const flicker = .72 + .18 * Math.sin(f * 74 + j) + .1 * Math.cos(f * 173);
+      a.line(x, yy, 0.051 * w, -len, grad, 1.86, night * (.12 + .88 * f) * (.25 + .38 * r()) * flicker);
     }
   });
 }
@@ -480,6 +541,17 @@ export function winter(a: Paper) {
     ctx.restore();
   }
   a.haze(w * 0.46, sea - 12, w * 0.51, 42, p[3], 0.38);
+  rippledShore(a, .35);
+  const glow = random(341);
+  for (let j = 0; j < 4; j++) {
+    const cx = w * (.24 + .19 * j);
+    const color = j % 2 ? '#49efc9' : '#a489ff';
+    a.haze(cx, sea + h * .056, w * .14, h * .128, color, .18 * night);
+    for (let i = 0; i < 72; i++) {
+      const f = glow();
+      a.line(cx + (glow() - glow()) * 48, sea + 6 + f * h * .14, 2 + glow() * 16, 0, color, .94, .26 * (1 - f) * night);
+    }
+  }
   for (let j = 0; j <= 1; j++)
     for (let i = 0; i <= 216; i++) {
       const x = r() * w;
@@ -562,6 +634,7 @@ export function winter(a: Paper) {
       ]),
     );
   }
+  shorePines(a, true);
 }
 
 export function ridge(a: Paper, f: number, j: number) {
@@ -651,14 +724,29 @@ export function desert(a: Paper) {
       ]),
     );
     a.stroke(p[11], 0.85, j === 5 ? 0.14 : 0.42);
-    if (j === 3 || j === 4)
-      for (let k = 0; k < 72; k++) {
-        const sy = y + k * 2.56;
+    // Sharply lit ridgelines fade into wind ripples on the near faces.
+    for (let i = 0; i < 280; i++) {
+      const f = r(), z = ridge(a, f, j);
+      const length = .006 + r() * .02;
+      const dy = ridge(a, f + length, j) - z;
+      a.line(w * f, z + r() ** 3 * 4, length * w, dy, p[11], .33 + r(), .06 + .3 * r());
+    }
+    if (j >= 2) {
+      for (let i = 0; i < 54; i++) {
+        const d = i / 54;
+        const start = r() * .34 - .15;
         ctx.beginPath();
-        ctx.moveTo(0, sy);
-        ctx.bezierCurveTo(w * 0.36, sy + 34, w * 0.52, sy - 41, w, sy + 30);
-        a.stroke(p[4], 0.53, 0.13);
+        for (let k = 0; k <= 85; k++) {
+          const f = start + k / 82;
+          const ripple = 2 * Math.sin(f * 31 + d * 13) + Math.sin(f * 83 + d * 11);
+          const yy = ridge(a, f + d * .24, j) + h * (.008 + .27 * d ** 1.4) + ripple;
+          if (!k) ctx.moveTo(f * w, yy);
+          else ctx.lineTo(f * w, yy);
+        }
+        a.stroke(i % 3 ? p[4] : p[10], .44 + d, (.08 + .12 * r()) * (1 - d));
       }
+    }
     ctx.restore();
+    if (j < 3) a.haze(a.x, ridge(a, a.x / w, j), w * .34, h * .074, p[3], .33);
   }
 }
