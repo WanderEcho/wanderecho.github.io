@@ -1,6 +1,6 @@
 import { Paper, type Point, random } from './brush';
 import { mix, clamp, lerp } from './scenes';
-import { cape, spring, river, winter, desert, aurora } from './places';
+import { cape, spring, river, winter, desert } from './places';
 import { rippledShore, shorePines, starDust } from './details';
 
 // Thin banks of clouds with broken sunlit rims. Draw once on the still layer.
@@ -56,7 +56,6 @@ function sky(a: Paper) {
   a.haze(w * 0.23, h * 0.39, w * 0.57, h * 0.71, '#fff3d3', 0.46 * (1 - night));
   a.haze(x, y, radius * 5.2, radius * 4.75, p[11], 0.48 * (1 - night));
   starDust(a);
-  if (a.scene === 'aurora' && night > 0) aurora(a);
 
   // Stars recede toward the horizon. A few are visible even at sunset.
   const starCount = Math.round((a.sky === 'stars' ? 440 : 62 + 310 * night) * (portrait ? 1 : 1.32));
@@ -252,6 +251,7 @@ function lake(a: Paper) {
       if (len > 2) a.fir(w * f, y + 3, len, col);
     }
     pts.push([w, h]);
+    if (j === 0) a.markShore(pts);
     a.polygon(pts, col);
   }
   // A small tent stands on a shelf overlooking the water.

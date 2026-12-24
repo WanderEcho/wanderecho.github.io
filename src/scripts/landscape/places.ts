@@ -1,3 +1,4 @@
+import { blossomCluster } from './blossoms';
 import { type Paper, type Point, random } from './brush';
 import { clamp, mix } from './scenes';
 import { rippledShore, shorePines } from './details';
@@ -221,6 +222,7 @@ function bank(a: Paper, depth: number, flowers = false) {
       else if (k % 7 === 0) a.line(x + dx, yy - len, dx * 0.18, -len * 0.26, col, 1.9);
     }
     points.push([w, h]);
+    if (j === 0) a.markShore(points);
     a.polygon(points, col);
   }
 }
@@ -301,55 +303,8 @@ export function spring(a: Paper) {
   }
 
   rippledShore(a, .54);
-  const bark = mix(p[7], p[10], 0.55);
-  const rose = mix('#dc678d', p[6], 0.09 + 0.69 * night),
-    blush = mix('#ffc5ce', p[4], 0.08 + 0.71 * night);
-  const pearl = mix('#fff3db', p[3], 0.09 + 0.67 * night);
-  function cluster(xx: number, yy: number, radius: number) {
-    for (let i = 0; i < 30; i++) {
-      const angle = r() * Math.PI * 2,
-        d = radius * Math.sqrt(r());
-      const sx = xx + d * Math.cos(angle),
-        sy = yy + d * 0.67 * Math.sin(angle);
-      const size = 1.6 + r() * 3.4;
-      const tone = sy < yy ? mix(blush, pearl, r()) : mix(rose, blush, r());
-      a.dot(sx, sy, size, tone);
-      if (i % 3 === 1) {
-        for (let j = 0; j < 5; j++)
-          a.dot(sx + size * Math.cos(j * 1.257), sy + size * Math.sin(j * 1.257), size * 0.63, tone);
-        a.dot(sx, sy, size * 0.34, rose);
-      }
-    }
-  }
-  function limb(x: number, y: number, angle: number, len: number, thick: number, depth: number) {
-    const dx = Math.sin(angle) * thick,
-      dy = Math.cos(angle) * thick;
-    const xx = x + Math.cos(angle) * len,
-      yy = y + Math.sin(angle) * len;
-    a.polygon(
-      [
-        [x - dx, y + dy],
-        [x + dx, y - dy],
-        [xx + dx * 0.67, yy - dy * 0.67],
-        [xx - dx * 0.67, yy + dy * 0.67],
-      ],
-      bark,
-    );
-    if (depth <= 2) cluster(xx, yy, 13 + r() * 14);
-    if (depth > 0) {
-      limb(xx, yy, angle + 0.11 + r() * 0.52, len * 0.74, thick * 0.59, depth - 1);
-      limb(xx, yy, angle - 0.14 - r() * 0.8, len * 0.65, thick * 0.61, depth - 1);
-    }
-  }
-  // Keep the blooming tree opposite the text in landscape orientation.
-  ctx.save();
-  if (!portrait) {
-    ctx.translate(w, 0);
-    ctx.scale(-1, 1);
-  }
-  limb(-21, sea - 56, -0.48, 77, 10, 5);
-  limb(-26, sea - 12, -1.04, 68, 9, 4);
-  ctx.restore();
+  const blush = mix('#ffc5ce', p[4], .08 + .71 * night);
+  const pearl = mix('#fff3db', p[3], .09 + .67 * night);
   const petals = random(131);
   for (let i = 0; i < 160; i++) {
     const t = petals(), f = .08 + .8 * t;
@@ -361,7 +316,7 @@ export function spring(a: Paper) {
   for (let i = 0; i < 25; i++) {
     const f = r() * 0.136,
       yy = h * (0.917 - 0.13 * ((0.57 - f) * 1.75) ** 2.5) + Math.sin(f * 18) * 5;
-    cluster(w * f, yy, 11 + r() * 11);
+    blossomCluster(a, w * f, yy, 11 + r() * 11);
   }
 }
 
@@ -468,31 +423,6 @@ export function river(a: Paper) {
     }
   }
   bank(a, 0.14);
-}
-
-export function aurora(a: Paper) {
-  const { w, h, night, portrait } = a;
-  const r = random(221);
-  ['#b087ff', '#38d5d8', '#80ffbf'].forEach((color, j) => {
-    const n = Math.ceil(w);
-    for (let i = 0; i <= n; i++) {
-      const f = i / n,
-        x = w * f,
-        wave = 0.059 * Math.sin(f * 7 + 1 + j * 0.86) + 0.026 * Math.cos(f * 14 + j * 0.71)
-          + .013 * Math.sin(f * 29 + j);
-      const yy = h * ((portrait ? 0.478 : 0.48) + j * 0.047 - 0.22 * f + wave),
-        len = h * (0.27 + Math.sin(12 * f) * 0.065 + r() * 0.055);
-      const grad = a.gradient(yy - len, yy, [
-        [0, color + '00'],
-        [0.55, color + '18'],
-        [0.9, color + '68'],
-        [0.977, color],
-        [1, color + '00'],
-      ]);
-      const flicker = .72 + .18 * Math.sin(f * 74 + j) + .1 * Math.cos(f * 173);
-      a.line(x, yy, 0.051 * w, -len, grad, 1.86, night * (.12 + .88 * f) * (.25 + .38 * r()) * flicker);
-    }
-  });
 }
 
 export function cabin(a: Paper) {
@@ -626,6 +556,7 @@ export function winter(a: Paper) {
         );
     }
     pts.push([w, h]);
+    if (k === 0) a.markShore(pts);
     a.polygon(
       pts,
       a.gradient(h * 0.78, h * 0.93, [

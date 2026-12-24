@@ -4,7 +4,8 @@ import { animate, type Spark } from './motion';
 import { scenes, skies, times, minuteOf, type Scene, type Choice } from './scenes';
 
 const storageKey = 'dusk-journal.landscape.v1';
-const defaults: Choice = { scene: 'lake', hour: 'native', sky: 'clear', paused: false };
+const defaults: Choice = { scene: 'lake', hour: 'native', sky: 'clear' };
+const motionKey = 'dusk-journal.motion';
 
 function readChoice(): Choice {
   try {
@@ -13,7 +14,6 @@ function readChoice(): Choice {
       scene: Object.hasOwn(scenes, data.scene) ? data.scene : defaults.scene,
       hour: Object.hasOwn(times, data.hour) ? data.hour : defaults.hour,
       sky: Object.hasOwn(skies, data.sky) ? data.sky : defaults.sky,
-      paused: data.paused === true,
     };
   } catch {
     return { ...defaults };
@@ -35,6 +35,24 @@ function start() {
   const pause = document.querySelector<HTMLButtonElement>('#motion');
   const light = document.querySelector<HTMLButtonElement>('#light');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Scene and weather persist. Playback is a tab-local choice, independent of legacy paused flags.
+  function readPlayback() {
+    try {
+      const value = sessionStorage.getItem(motionKey);
+      if (value === 'off') return false;
+      if (value === 'on') return true;
+    } catch { /* Storage is optional. */ }
+    return !reduced.matches;
+  }
+  let playing = readPlayback();
+  function setPlayback(value: boolean) {
+    playing = value;
+    try {
+      if (value === !reduced.matches) sessionStorage.removeItem(motionKey);
+      else sessionStorage.setItem(motionKey, value ? 'on' : 'off');
+    } catch { /* Keep the in-memory toggle. */ }
+    sync();
+  }
   let choice = readChoice();
   let art: Paper;
   let current = '';
@@ -44,22 +62,26 @@ function start() {
   let timer = 0;
   let last = 0;
   let elapsed = 0;
-  const running = () => !choice.paused && !reduced.matches;
-  const stopped = () => !running() || document.hidden;
+  let nextFrame = 0;
+  const stopped = () => !playing || document.hidden;
 
   // Only the transparent foreground is cleared on each animation frame.
   function draw(now: number) {
     if (!art) return;
-    if (!stopped() && last) elapsed += Math.min(100, now - last) / 1000;
+    if (!stopped() && last) elapsed += Math.min(150, Math.max(0, now - last)) / 1000;
     last = now;
     if (sparks.length) sparks = sparks.filter((spark) => now - spark.start < 1470);
     art.ctx.clearRect(0, 0, art.w, art.h);
-    animate(art, elapsed, sparks, now, !running());
+    animate(art, elapsed, sparks, now, !playing);
   }
   function frame(now: number) {
     if (stopped()) return;
-    const interval = reading && !sparks.length ? 100 : art.portrait ? 50 : 1000 / 25;
-    if (now - last >= interval - 1) draw(now);
+    // Carry fractional frame time across refreshes, including on 90 and 120 Hz screens.
+    if (now >= nextFrame - 1) {
+      const interval = reading && !sparks.length ? 100 : 1000 / 30;
+      draw(now);
+      nextFrame = now - nextFrame >= interval ? now + interval : nextFrame + interval;
+    }
     tick = requestAnimationFrame(frame);
   }
   function resume() {
@@ -67,6 +89,7 @@ function start() {
     last = 0;
     if (document.hidden) return;
     draw(performance.now());
+    nextFrame = last + 1000 / 30;
     if (!stopped() && art) tick = requestAnimationFrame(frame);
   }
 
@@ -89,6 +112,7 @@ function start() {
     art = new Paper(motion!, scene, minute, sky, w, h);
     const base = new Paper(paper!, scene, minute, sky, w, h);
     paint(base);
+    art.water = base.water;
     layer.dataset.art = scene;
     document.documentElement.dataset.tone = art.night >= 0.32 ? 'night' : 'day';
     document.querySelectorAll('[data-scene-label]').forEach((el) => (el.textContent = scenes[scene].label));
@@ -99,16 +123,15 @@ function start() {
     list.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.scene === choice.scene)));
     hour.value = choice.hour;
     sky.value = choice.sky;
-    motionCheck.checked = running();
-    motionCheck.disabled = reduced.matches;
+    motionCheck.checked = playing;
     if (pause) {
-      pause.hidden = reduced.matches;
-      pause.title = running() ? '暂停动效' : '开启动效';
+      pause.hidden = false;
+      pause.title = playing ? '暂停动效' : '开启动效';
       pause.setAttribute('aria-label', pause.title);
-      pause.classList.toggle('paused', !running());
+      pause.classList.toggle('paused', !playing);
     }
-    layer.classList.toggle('still', !running());
-    if (!running()) sparks = [];
+    layer.classList.toggle('still', !playing);
+    if (!playing) sparks = [];
     if (!render()) resume();
   }
   function update(patch: Partial<Choice>) {
@@ -155,13 +178,14 @@ function start() {
   );
   hour.addEventListener('change', () => update({ hour: hour.value as Choice['hour'] }));
   sky.addEventListener('change', () => update({ sky: sky.value as Choice['sky'] }));
-  pause?.addEventListener('click', () => update({ paused: !choice.paused }));
-  motionCheck.addEventListener('change', () => update({ paused: !motionCheck.checked }));
+  pause?.addEventListener('click', () => setPlayback(!playing));
+  motionCheck.addEventListener('change', () => setPlayback(motionCheck.checked));
 
   function touch(x: number, y: number, star = false) {
     if (!art) return;
     if (sparks.length >= 14) sparks.shift();
     sparks.push({ x, y, start: performance.now(), star });
+    nextFrame = 0;
     if (stopped()) {
       draw(performance.now());
       clearTimeout(timer);
@@ -198,10 +222,11 @@ function start() {
     cancelAnimationFrame(resizeFrame);
     resizeFrame = requestAnimationFrame(render);
   }).observe(layer);
-  reduced.addEventListener('change', sync);
+  reduced.addEventListener('change', () => setPlayback(!reduced.matches));
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) {
       choice = readChoice();
+      playing = readPlayback();
       sync();
     }
   });
@@ -216,10 +241,13 @@ function start() {
   });
   // Lower the frame rate behind the reading panels. Scrolling never redraws the landscape.
   const hero = document.querySelector('.camp-hero');
-  if (hero)
+  if (hero) {
+    // The #notes anchor leaves a sliver of the hero underneath the fixed navigation.
+    const threshold = .25;
     new IntersectionObserver(([entry]) => {
-      reading = !entry.isIntersecting;
-    }).observe(hero);
+      reading = entry.intersectionRatio < threshold;
+    }, { threshold }).observe(hero);
+  }
   window.setInterval(() => {
     if (choice.hour === 'local' && !document.hidden) render();
   }, 30000);

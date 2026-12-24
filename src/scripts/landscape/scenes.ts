@@ -33,7 +33,6 @@ export interface Choice {
   scene: Scene;
   hour: Hour;
   sky: Sky;
-  paused: boolean;
 }
 
 export function minuteOf(scene: Scene, hour: Hour) {

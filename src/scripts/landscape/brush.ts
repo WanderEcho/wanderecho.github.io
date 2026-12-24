@@ -1,4 +1,4 @@
-import { colors, type Scene, type Sky } from './scenes';
+import { clamp, colors, type Scene, type Sky } from './scenes';
 
 export type Ink = string | CanvasGradient | CanvasPattern;
 export type Point = [number, number];
@@ -22,6 +22,7 @@ export class Paper {
   readonly y: number;
   readonly radius: number;
   readonly roll = random(23005);
+  water?: Path2D;
 
   constructor(
     readonly ctx: CanvasRenderingContext2D,
@@ -96,6 +97,23 @@ export class Paper {
     for (let i = 1; i < pts.length; ++i) ctx.lineTo(...pts[i]);
     ctx.closePath();
     this.fill(ink, opacity);
+  }
+  // Reuse the painted shoreline as a mask for the transparent animation canvas.
+  markShore(points: Point[]) {
+    const path = new Path2D();
+    path.moveTo(0, this.sea);
+    for (const [x, y] of points.slice(1, -1)) {
+      const f = x / this.w;
+      let edge = y - 2;
+      if (this.scene === 'lake' && f < .55) {
+        const slope = clamp((f - .21 - 46 / this.w) / (.34 - 46 / this.w));
+        edge = Math.min(edge, this.h * (.856 + .106 * slope));
+      }
+      path.lineTo(x, Math.max(this.sea, edge));
+    }
+    path.lineTo(this.w, this.sea);
+    path.closePath();
+    this.water = path;
   }
   stroke(col: Ink, width: number, opacity = 1) {
     const { ctx } = this;
