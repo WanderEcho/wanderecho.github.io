@@ -43,6 +43,8 @@ import { scenes, skies, times } from '../scripts/landscape/scenes';
     </div>
   </div>
 </dialog>
-<script src="../scripts/landscape/index.ts"></script>
-
-<script src="../scripts/landscape/audio.ts"></script>
+<script>
+  // Keep both controls in one external bundle for pages that disallow inline scripts.
+  import '../scripts/landscape/index';
+  import '../scripts/landscape/audio';
+</script>

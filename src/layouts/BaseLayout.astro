@@ -1,5 +1,5 @@
 ---
-import { MountainSnow, Rss, Search, Sunset } from 'lucide-astro';
+import { LockKeyhole, MountainSnow, Rss, Search, Sunset } from 'lucide-astro';
 import { site } from '../config/site';
 import { href } from '../lib/posts';
 import Landscape from '../components/Landscape.astro';
@@ -42,7 +42,10 @@ const isCurrent = (path: string) => Astro.url.pathname.replace(/\/$/, '') === hr
     <main id="main" tabindex="-1"><slot /></main>
     <footer class="wrap footer"><span>© {new Date().getFullYear()} {site.author} <span class="muted"> / {site.title}</span></span>
       <button type="button" data-open-landscape aria-label="切换风景" aria-haspopup="dialog" hidden><MountainSnow size={16}/><span data-scene-label>松林湖畔</span></button>
-      <a href={href('/rss.xml')}><Rss size={14} /> RSS 订阅</a></footer>
+      <div class="footer-links">
+        <a href={href('/rss.xml')}><Rss size={14} /> RSS 订阅</a>
+        <a href={href('/write/')} aria-label="站长写作台" title="站长写作台"><LockKeyhole size={16}/></a>
+      </div></footer>
     <script>
       const header = document.querySelector<HTMLElement>('.topbar');
       if (header) {

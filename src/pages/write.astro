@@ -1,0 +1,143 @@
+---
+import { ArrowLeft, ArrowUpRight, Bold, BookOpen, ChevronRight, CloudUpload, Code, Columns2, Download, Eye, FilePlus2, Heading2, History, ImagePlus, Import, KeyRound, Library, LockKeyhole, Maximize2, MountainSnow, PenLine, Quote, RefreshCw, Save, Sunset, Trash2, X } from 'lucide-astro';
+import Landscape from '../components/Landscape.astro';
+import { href } from '../lib/posts';
+import { site } from '../config/site';
+import '../styles/global.css';
+import '../styles/landscape.css';
+import '../styles/prose.css';
+import 'katex/dist/katex.min.css';
+import '../styles/writer.css';
+const policy="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'";
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={policy}/>}
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <meta name="referrer" content="no-referrer"/>
+  <title>写作台 · {site.title}</title>
+  <link rel="icon" href={href('/favicon.svg')}/>
+</head>
+<body class="writer" data-pagefind-ignore>
+  <Landscape/>
+  <header class="w-top">
+    <a class="w-brand" href={href('/')}><Sunset size={25}/>{site.title}</a>
+    <nav aria-label="写作台">
+      <button data-open-landscape hidden aria-label="风景与声音" title="风景与声音"><MountainSnow size={19}/></button>
+      <a id="back" href={href('/')}><ArrowLeft size={16}/>回到首页</a>
+      <button id="library" hidden><Library size={17}/>手记库</button>
+      <button id="lock" hidden><LockKeyhole size={16}/>锁定</button>
+    </nav>
+  </header>
+  <main>
+    <section id="gate" class="w-paper">
+      <div class="w-kicker"><PenLine size={17}/> {site.handle} / journal</div>
+      <h1>站长写作台</h1>
+      <p id="intro">正在检查此浏览器的本机配置…</p>
+      <noscript>编辑需要启用 JavaScript。</noscript>
+      <form id="auth" hidden autocomplete="off">
+        <div id="first">
+          <details class="w-guide">
+            <summary>如何获取 GitHub Token？</summary>
+            <ol>
+              <li>用 WanderEcho 账号<a href="https://github.com/settings/personal-access-tokens/new?name=Dusk+Journal+Writer&amp;target_name=WanderEcho&amp;contents=write" target="_blank" rel="noopener noreferrer">创建细粒度 Token <ArrowUpRight size={14}/></a>，设置有效期。</li>
+              <li>选择 Only select repositories，只勾选 <b>wanderecho.github.io</b>。</li>
+              <li>将 Contents 设为 Read and write，保留默认的 Metadata 读取权限。生成并复制到下方。</li>
+            </ol>
+          </details>
+          <label>GitHub Token<input id="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" autocapitalize="none"/></label>
+        </div>
+        <label><span id="pass-label">管理密码</span><input type="password" id="password" required autocomplete="off" maxlength="256"/></label>
+        <label id="repeat">确认管理密码<input type="password" id="confirm-password" autocomplete="off"/></label>
+        <p class="w-muted" id="security">请仅在私人设备使用。清除浏览器数据会移除本机配置和草稿。</p>
+        <button class="w-primary" type="submit" id="enter"><KeyRound size={17}/><span>解锁写作台</span></button>
+        <button type="button" id="forget" hidden>忘记密码 · 清除此设备的数据</button>
+      </form>
+    </section>
+
+    <section id="studio" hidden class="w-paper" aria-label="写作区">
+      <div class="w-actions">
+        <button id="new"><FilePlus2 size={17}/>新建</button>
+        <button id="import"><Import size={17}/>导入 MD</button>
+        <button id="save" title="保存加密草稿（Ctrl + S）"><Save size={17}/><span>存草稿</span></button>
+        <button id="export" title="导出 Markdown（不含图片文件）" aria-label="导出 Markdown"><Download size={18}/></button>
+        <button id="publish" class="w-primary"><CloudUpload size={18}/>发布</button>
+      </div>
+      <div class="w-info"><span id="save-status"></span><span id="words"></span></div>
+      <input id="title" aria-label="手记标题" placeholder="写下标题" autocomplete="off"/>
+      <details id="metadata">
+        <summary>摘要、标签与封面 <ChevronRight size={15}/></summary>
+        <div class="w-fields">
+          <label class="w-wide">摘要<textarea id="description" rows="2" placeholder="留空时自动提取正文开头"></textarea></label>
+          <label>标签<input id="tags" placeholder="用逗号分隔"/></label>
+          <label>日期<input type="date" id="date"/></label>
+          <label>阅读分钟数<input type="number" id="minutes" min="1" step="1" placeholder="自动计算"/></label>
+          <div class="w-cover w-wide">
+            <img id="thumbnail" hidden alt="封面预览"/>
+            <button id="cover"><ImagePlus size={16}/>选封面</button>
+            <label id="alt-wrap" hidden>封面说明<input id="alt"/></label>
+            <button id="remove-cover" hidden aria-label="移除封面"><X size={17}/></button>
+          </div>
+        </div>
+      </details>
+      <div class="w-toolbar">
+        <div>
+          <button data-mark="heading" title="二级标题" aria-label="二级标题"><Heading2 size={18}/></button>
+          <button data-mark="bold" title="粗体" aria-label="粗体"><Bold size={17}/></button>
+          <button data-mark="quote" title="引用" aria-label="引用"><Quote size={17}/></button>
+          <button data-mark="code" title="代码块" aria-label="代码块"><Code size={18}/></button>
+          <button id="insert" title="插入多张图片" aria-label="插入多张图片"><ImagePlus size={19}/></button>
+        </div>
+        <div id="views">
+          <button data-view="edit" title="编辑" aria-label="编辑"><PenLine size={16}/></button>
+          <button data-view="split" title="分栏" aria-label="分栏"><Columns2 size={17}/></button>
+          <button data-view="preview" title="预览" aria-label="预览"><Eye size={18}/></button>
+          <button id="focus" title="专注模式" aria-label="专注模式" aria-pressed="false"><Maximize2 size={17}/></button>
+        </div>
+      </div>
+      <div class="w-body" data-mode="edit">
+        <textarea id="body" aria-label="Markdown 正文" autocomplete="off" spellcheck="false" placeholder="从这里开始写。支持 Markdown、公式、粘贴和拖入图片。"></textarea>
+        <article id="preview" class="prose" aria-label="正文预览"></article>
+      </div>
+      <div class="w-bottom">
+        <span id="file-name"></span>
+        <button id="history" hidden><History size={16}/>历史</button>
+        <button id="delete" class="w-danger" hidden><Trash2 size={16}/>删除</button>
+      </div>
+      <input hidden id="md-files" type="file" multiple accept=".md,.markdown,image/*"/>
+      <input hidden id="image-files" type="file" multiple accept="image/*"/>
+      <input hidden id="cover-file" type="file" accept="image/*"/>
+    </section>
+  </main>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+  <dialog id="drawer" class="w-paper">
+    <div class="w-dialog-title"><h2><BookOpen size={22}/>手记库</h2>
+      <button id="drawer-new" class="w-primary"><FilePlus2 size={16}/>新建</button>
+      <button id="refresh" title="刷新仓库" aria-label="刷新仓库"><RefreshCw size={17}/></button>
+      <button data-close aria-label="关闭"><X size={20}/></button>
+    </div>
+    <section id="draft-part"><h3>本机草稿</h3><div id="draft-list"></div></section>
+    <h3>仓库手记</h3><div id="post-list"></div>
+    <div class="w-bottom"><button id="renew"><KeyRound size={16}/>更换 Token</button>
+      <a href="https://github.com/WanderEcho/wanderecho.github.io/actions" rel="noopener noreferrer" target="_blank">发布记录 <ArrowUpRight size={14}/></a>
+    </div>
+  </dialog>
+  <dialog id="versions" class="w-paper">
+    <div class="w-dialog-title"><h2>历史版本</h2><button data-close aria-label="关闭"><X size={20}/></button></div>
+    <p>选择历史版本载入编辑区，发布后才会更新网站。</p>
+    <div id="version-list"></div>
+  </dialog>
+  <dialog id="replacement" class="w-paper">
+    <div class="w-dialog-title"><h2>更换此设备的 Token</h2><button data-close aria-label="关闭"><X size={20}/></button></div>
+    <form autocomplete="off">
+      <label>当前管理密码<input type="password" id="check-pw" required autocomplete="off"/></label>
+      <label>新 Token<input type="password" id="new-token" required autocomplete="off"/></label>
+      <p role="alert"></p><button class="w-primary">验证并保存</button>
+    </form>
+  </dialog>
+  <script src="../scripts/writer/app.ts"></script>
+</body>
+</html>

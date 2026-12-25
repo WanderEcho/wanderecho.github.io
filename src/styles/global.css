@@ -89,6 +89,9 @@ a {color:inherit;text-decoration:none}button,a,input,summary {touch-action:manip
 .filter.current svg {display:block}
 .footer {display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ffffff54;padding-block:20px 24px;font-size:.875rem;gap:15px;color:var(--on-accent);text-shadow:0 1px 5px #18102c}
 .footer a {gap:6px;min-height:44px}
+.footer-links,.article-actions {display:flex;align-items:center;gap:8px}
+.footer-links a:last-child {width:40px;justify-content:center}
+.article-actions {justify-content:space-between;margin-bottom:20px}
 .inner-page,.article-page {max-width:930px;padding-block:calc(var(--header-edge) + clamp(24px,5vw,74px)) 85px;min-height:calc(100svh - 88px)}
 .page-intro {margin:0 0 35px}.path-line {color:var(--gold);margin-bottom:16px}
 .page-intro h1,.article-heading h1 {color:var(--bright);font:700 clamp(33px,4.3vw,54px)/1.35 var(--serif);letter-spacing:.015em;text-wrap:balance}

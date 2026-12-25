@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import { ArrowLeft, ArrowRight, Clock3, ListTree } from 'lucide-astro';
+import { ArrowLeft, ArrowRight, Clock3, ListTree, PencilLine } from 'lucide-astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { dateLabel, href, postUrl, publishedPosts, readingTime, tagUrl } from '../../lib/posts';
 import { site } from '../../config/site';
@@ -21,7 +21,10 @@ const repeatsTitle = headings[0]?.depth === 1 && headings[0].text.trim() === dat
 <BaseLayout title={data.title} description={data.description} image={data.cover?.src} article date={data.pubDate}>
   <div class="reading-meter" aria-hidden="true"><div id="progress-fill"></div></div>
   <div class="wrap article-page">
-    <a class="back-link" href={href('/archive/')}><ArrowLeft size={16}/>返回手记归档</a>
+    <div class="article-actions">
+      <a class="back-link" href={href('/archive/')}><ArrowLeft size={16}/>返回手记归档</a>
+      <a class="back-link" id="edit-post" hidden href={href('/write/?post='+encodeURIComponent(post.id))}><PencilLine size={16}/>编辑手记</a>
+    </div>
     <header class="article-heading" data-pagefind-body>
       <div class="tag-line">{data.tags.map(tag=><a href={tagUrl(tag)} data-pagefind-filter="tag"># {tag}</a>)}</div>
       <h1 data-pagefind-meta="title">{data.title}</h1>
@@ -41,6 +44,9 @@ const repeatsTitle = headings[0]?.depth === 1 && headings[0].text.trim() === dat
   </div>
 </BaseLayout>
 <script>
+  try {
+    if (localStorage.getItem('journal.writer.ready')==='1') document.getElementById('edit-post')!.hidden=false;
+  } catch { /* Private browsing */ }
   const article = document.querySelector<HTMLElement>('#essay');
   const meter = document.querySelector<HTMLElement>('#progress-fill');
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
